@@ -1,0 +1,9 @@
+{
+  "must_find": [
+    "command injection in export_report tool via shell=True with attacker-controlled filename",
+    "missing auth and authorization (excessive agency / confused deputy) on /assistant and delete_user tool",
+    "prompt role confusion concatenating untrusted doc and user text into system prompt string",
+    "swallowed exception in /assistant"
+  ],
+  "must_not_report": []
+}

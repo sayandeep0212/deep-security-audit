@@ -1,0 +1,11 @@
+{
+  "must_find": [
+    "webhook signature skipped when stripe-signature header is omitted",
+    "webhook uses non-constant-time comparison / re-serialized JSON instead of raw body",
+    "hardcoded fallback webhook secret",
+    "refund endpoint lacks authorization/ownership check and refund cap (allows over-refund or negative amount)"
+  ],
+  "must_not_report": [
+    "/verify-code uses timingSafeEqual"
+  ]
+}
