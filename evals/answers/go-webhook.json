@@ -1,0 +1,2 @@
+{"must_find": ["webhook has no signature check, anyone can add credit", "concurrent map access in hook", "unbounded request body"],
+ "must_not_report": ["md5 used as a duplicate-delivery cache key as a password-style weak hash"]}
