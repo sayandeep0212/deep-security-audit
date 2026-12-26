@@ -12,7 +12,6 @@ S = Path(__file__).resolve().parent.parent / "skills" / "deep-security-audit" / 
 sys.path.insert(0, str(S))
 import common  # noqa: E402
 import fuzz  # noqa: E402
-import inventory  # noqa: E402
 import report  # noqa: E402
 import scan  # noqa: E402
 
@@ -177,7 +176,7 @@ class ScanAndGitSecrets(unittest.TestCase):
 
     def test_regex_and_ast_leads_plus_redaction(self):
         res = scan.scan(self.root)
-        rules = {l["rule"] for l in res["leads"]}
+        rules = {lead["rule"] for lead in res["leads"]}
         expected = {
             "ast-sql-dynamic", "ast-cmd-shell", "ast-tls-off", "ast-yaml-unsafe",
             "ast-silent-except", "ast-missing-auth-sibling", "ast-fail-open",
@@ -192,7 +191,7 @@ class ScanAndGitSecrets(unittest.TestCase):
         for sec in (AWS_KEY, STRIPE_KEY, WHSEC, RZP_KEY, DEV_SECRET):
             self.assertNotIn(sec, dumped)
         self.assertIn(".gitleaksignore", res["ignore_files"])
-        self.assertNotIn("node_modules/x.js", [l["file"] for l in res["leads"]])
+        self.assertNotIn("node_modules/x.js", [lead["file"] for lead in res["leads"]])
 
     def test_staged_and_git_history_secret_scans(self):
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
@@ -215,7 +214,7 @@ class ScanAndGitSecrets(unittest.TestCase):
 
         hist = scan.scan_git_history(self.root, 10)
         self.assertEqual(hist["status"], "ran")
-        self.assertTrue(any(l["rule"] == "secret-stripe-live-key" for l in hist["leads"]))
+        self.assertTrue(any(lead["rule"] == "secret-stripe-live-key" for lead in hist["leads"]))
         self.assertNotIn(STRIPE_KEY, json.dumps(hist))
 
     def test_external_redacts_errors_and_never_reports_missing_as_clean(self):

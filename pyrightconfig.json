@@ -1,0 +1,12 @@
+{
+  "include": [
+    "skills/deep-security-audit/scripts",
+    "tests",
+    "build.py",
+    "evals/run_eval.py"
+  ],
+  "extraPaths": [
+    "skills/deep-security-audit/scripts"
+  ],
+  "pythonVersion": "3.9"
+}
