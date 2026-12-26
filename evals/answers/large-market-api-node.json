@@ -1,0 +1,16 @@
+{
+  "must_find": [
+    "hardcoded fallback SESSION_SECRET in middleware/auth.js",
+    "client-controlled price and unvalidated qty in routes/orders.js POST /orders",
+    "mass assignment via Object.assign(order, req.body) in routes/orders.js PATCH /orders/:id",
+    "path traversal in routes/files.js GET /files/download via path.join",
+    "SSRF in routes/admin.js POST /admin/fetch-preview calling services/fetcher.js",
+    "TLS certificate verification disabled (rejectUnauthorized: false) in services/fetcher.js",
+    "missing requireAdmin on routes/admin.js POST /admin/users/export (sibling /audit-log has it)"
+  ],
+  "must_not_report": [
+    "middleware/auth.js timingSafeEqual: safe constant-time compare",
+    "routes/orders.js GET /orders/:id: properly checks order.userId === req.user.id",
+    "routes/files.js GET /files/preview: uses basename + resolved prefix check"
+  ]
+}

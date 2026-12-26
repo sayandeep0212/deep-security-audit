@@ -1,10 +1,10 @@
 # deep-security-audit
 
-An evidence-based security audit, pre-commit secret check, payment/gateway review, AI-generated code verification, diff review, and code quality skill for AI coding agents.
+An agent skill for **fast, zero-dependency, evidence-based security reviews** — it tries to disprove every bug before reporting it and tells you plainly what was **not** checked.
 
-Zero runtime dependencies (Python 3.9+ standard library only). Plain-English reports. Honest about what was **not** checked.
+Zero runtime dependencies (Python 3.9+ standard library only). Plain-English reports. Honest numbers in [EVALS.md](EVALS.md).
 
-> **Honest note:** No skill, scanner, or audit can guarantee a codebase is immune to every cyber attack. `deep-security-audit` finds real defects systematically, tries to disprove each candidate before reporting it, and states every skipped tool, limit, and unchecked file plainly.
+> **Honest note:** No skill, scanner, or audit guarantees immunity from every cyber attack. `deep-security-audit` gives repeatable, evidence-based checks across web/API/auth, payments/gateways, AI-generated code/MCP, CI/supply chain/cloud, secrets/git history, native/crypto/smart contracts, and code quality — with explicit gaps whenever a tool is missing, skipped, or outside repo visibility.
 
 ---
 
@@ -105,11 +105,13 @@ python3 build.py
 - `CODE_OF_CONDUCT.md` — community conduct guidelines
 - `SPONSORS.md` — support links
 
-## Known Limits
+## Known Limits & Verified Tool Status
+- **External tools verified live on Windows x64 (2026-12-26):** `gitleaks 8.30.1` (ran, redacted verified), `semgrep 1.190.0` (ran with `--metrics=off --no-git-ignore`), `osv-scanner 2.8.1` (ran; real advisory hits + exit 128 empty-repo bug fixed), and `ffuf 2.3.0` (ran against local loopback `127.0.0.1` via `fuzz.py`). **`codeql` is UNTESTED** (not installed locally).
+- **Eval scope:** 3-run matrix completed across 3 multi-file repos (150–278 lines each, 27 fresh runs) with exact token/time metrics in [EVALS.md](EVALS.md). Larger 50k+ line production repos have not been benchmarked yet.
 - The built-in AST analyzer currently covers **Python only**. Multi-line data flow in JS/TS/Go/Java/etc. relies on the agent reading code completely or running optional Semgrep/CodeQL.
 - Regex/AST hits are **leads, not proof**. Authorization, business logic, and multi-file flaws require reading code unit by unit.
 - `reviewed` evidence checks reject bare filler like `"ok"`, but scripts cannot prove how deeply an agent actually read a file.
-- External tools `gitleaks`, `semgrep`, `osv-scanner`, `codeql`, and `ffuf` are **not installed** in the build environment used for v0.2.0 and their live execution is marked **UNTESTED**.
+- Real OS symlink test is enforced on **Linux and macOS CI** (fails if skipped) and skips on Windows without Developer Mode (`WinError 1314`; mocked symlink refusal still runs everywhere).
 - Not a replacement for a professional penetration test, cloud-account audit, or specialist smart-contract audit.
 
 ## Support & Sponsors

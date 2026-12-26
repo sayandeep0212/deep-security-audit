@@ -347,10 +347,13 @@ def external(root: Path, out: Path, online: bool):
             continue
         try:
             p = subprocess.run(cmd, capture_output=True, text=True, timeout=600, errors="replace")
+            combined = (p.stderr or "") + "\n" + (p.stdout or "")
             if p.returncode in (0, 1):
                 status[name] = "ran"
+            elif name == "osv-scanner" and p.returncode == 128 and "No package sources found" in combined:
+                status[name] = "ran (no package sources/lockfiles found)"
             else:
-                err_tail = redact_text((p.stderr or p.stdout or "").strip()[-240:])
+                err_tail = redact_text(combined.strip()[-240:])
                 status[name] = f"FAILED exit {p.returncode}: {err_tail}" if err_tail else f"FAILED exit {p.returncode}"
         except subprocess.TimeoutExpired:
             status[name] = "FAILED timeout"

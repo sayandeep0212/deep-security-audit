@@ -232,6 +232,15 @@ class ScanAndGitSecrets(unittest.TestCase):
         self.assertEqual(st["semgrep"], "skipped: needs --online")
         self.assertEqual(st["codeql"], "not installed")
 
+        # osv-scanner exit 128 with "No package sources found" should not be reported as FAILED
+        osv_empty = subprocess.CompletedProcess(
+            args=["osv-scanner"], returncode=128, stdout="No package sources found\n", stderr=""
+        )
+        with mock.patch("shutil.which", side_effect=lambda name: "/usr/bin/osv-scanner" if name == "osv-scanner" else None):
+            with mock.patch("subprocess.run", return_value=osv_empty):
+                st2 = scan.external(self.root, out, online=True)
+        self.assertEqual(st2["osv-scanner"], "ran (no package sources/lockfiles found)")
+
     def test_print_hook_template(self):
         p = run_script("scan.py", "--print-hook")
         self.assertEqual(p.returncode, 0)

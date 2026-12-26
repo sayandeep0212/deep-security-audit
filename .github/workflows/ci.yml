@@ -6,15 +6,25 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         include:
           # Python 3.9 builds are available on ubuntu-24.04 (not ubuntu-26.04)
           - os: ubuntu-24.04
             python: "3.9"
+            require_symlinks: true
           - os: ubuntu-latest
             python: "3.12"
+            require_symlinks: true
           - os: ubuntu-latest
             python: "3.15"
+            require_symlinks: true
+          - os: macos-latest
+            python: "3.12"
+            require_symlinks: true
+          - os: windows-latest
+            python: "3.12"
+            require_symlinks: false
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -22,5 +32,23 @@ jobs:
       - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m unittest discover -s tests -v
-      - run: python build.py
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Require real OS symlink test on Linux/macOS
+        if: ${{ matrix.require_symlinks }}
+        shell: bash
+        run: |
+          python -c "
+          import sys, unittest
+          loader = unittest.TestLoader()
+          suite = loader.discover('tests', pattern='test_scripts.py')
+          res = unittest.TextTestRunner(verbosity=2).run(suite)
+          if res.skipped:
+              sys.exit(f'unexpected skipped tests on POSIX: {res.skipped}')
+          if not res.wasSuccessful():
+              sys.exit(1)
+          "
+      - name: Validate and package skill
+        run: python build.py
+      - name: Verify staged secret scan runs cleanly
+        run: python skills/deep-security-audit/scripts/scan.py . --staged

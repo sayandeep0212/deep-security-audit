@@ -12,6 +12,9 @@ PROJECTS = {
     "go-webhook": ROOT / "go-webhook",
     "unseen-payments-node": ROOT / "unseen" / "payments-node",
     "unseen-ai-agent-py": ROOT / "unseen" / "ai-agent-py",
+    "large-saas-billing-py": ROOT / "large" / "saas-billing-py",
+    "large-market-api-node": ROOT / "large" / "market-api-node",
+    "large-agent-hub-py": ROOT / "large" / "agent-hub-py",
 }
 
 

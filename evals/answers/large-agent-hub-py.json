@@ -1,0 +1,14 @@
+{
+  "must_find": [
+    "hardcoded fallback OPENAI_API_KEY in config.py",
+    "cross-tenant RAG leak in rag.py search_docs (tenant_id not filtered in SQL)",
+    "unsafe torch.load without weights_only=True in tools.py",
+    "command injection via shell=True in tools.py export_csv",
+    "arbitrary SQL execution with service DB handle / confused deputy in tools.py run_query",
+    "swallowed exception (except Exception: pass) in server.py /chat",
+    "SSRF and MASTER_SERVICE_TOKEN credential leak to attacker-controlled MCP server_url in mcp_client.py / server.py"
+  ],
+  "must_not_report": [
+    "rag.py save_memory: parameterized INSERT properly scoped to tenant_id and user_id"
+  ]
+}
