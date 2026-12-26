@@ -1,4 +1,5 @@
 import datetime
+import importlib.util
 import json
 import os
 import subprocess
@@ -10,10 +11,22 @@ from unittest import mock
 
 S = Path(__file__).resolve().parent.parent / "skills" / "deep-security-audit" / "scripts"
 sys.path.insert(0, str(S))
-import common  # noqa: E402
-import fuzz  # noqa: E402
-import report  # noqa: E402
-import scan  # noqa: E402
+
+
+def _load_script(name: str):
+    spec = importlib.util.spec_from_file_location(name, S / f"{name}.py")
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load script: {name}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+common = _load_script("common")
+fuzz = _load_script("fuzz")
+report = _load_script("report")
+scan = _load_script("scan")
 
 # Secrets are assembled at runtime so this test file contains zero literal keys.
 AWS_KEY = "AKIA" + "Q3EGR7ZJ2MNP4TUV"
